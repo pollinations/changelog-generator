@@ -72,3 +72,11 @@ npm run preview
 
 
 *Powered by [Pollinations AI](https://pollinations.ai) 🌸*
+
+## Hosting
+
+The production site is [`changelog-generator.pollinations.app`](https://changelog-generator.pollinations.app/). GitHub Actions builds the `production` branch and publishes `dist` through Pollinations Sites.
+
+Visitors connect their own Pollinations accounts. For registered App Key attribution, set the public `VITE_POLLINATIONS_APP_KEY` at build time and register the exact callback URL `https://changelog-generator.pollinations.app/` in Enter.
+
+Originally contributed by [@anmolsah](https://github.com/anmolsah) in [pollinations/pollinations#4951](https://github.com/pollinations/pollinations/pull/4951).

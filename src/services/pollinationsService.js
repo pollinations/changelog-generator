@@ -1,43 +1,15 @@
-import axios from "axios";
+import { Pollinations } from "@pollinations/sdk";
 
-export const generateChangelogEntry = async (commitMessage) => {
-    try {
-        const prompt = `
-Rewrite the following Git commit message as a friendly, human-readable changelog entry.
-Make it concise (one sentence), positive, and clear — like what you’d write in a release note.
-Commit message: "${commitMessage}"
-Return only the rewritten sentence without any extra text.
-`;
+export async function generateChangelogEntry(commitMessage, apiKey) {
+    const pollinations = new Pollinations({ apiKey });
+    const text = await pollinations.text(
+        `Rewrite this Git commit message as one concise, friendly release-note sentence. Return only the rewritten sentence.
 
-        const response = await axios.post(
-            "https://gen.pollinations.ai/text",
-            {
-                model: "openai",
-                messages: [
-                    {
-                        role: "system",
-                        content: "You are a professional changelog writer.",
-                    },
-                    { role: "user", content: prompt },
-                ],
-            },
-            {
-                headers: {
-                    "Content-Type": "application/json",
-                },
-            },
-        );
-
-        const textOutput =
-            response.data.output ||
-            response.data.text ||
-            response.data.message ||
-            response.data.response ||
-            commitMessage;
-
-        return textOutput.trim();
-    } catch (error) {
-        console.error("Error generating changelog entry:", error.message);
-        return commitMessage;
-    }
-};
+${commitMessage}`,
+        {
+            model: "openai/gpt-5.4-nano",
+            systemPrompt: "You are a professional changelog writer.",
+        },
+    );
+    return text.trim() || commitMessage;
+}

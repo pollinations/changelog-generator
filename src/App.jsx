@@ -1,3 +1,4 @@
+import { useAuth } from "@pollinations/sdk/react";
 import React, { useState } from "react";
 import RepoInput from "./components/RepoInput";
 import ChangelogList from "./components/ChangelogList";
@@ -6,6 +7,7 @@ import { fetchCommits, categorizeCommit } from "./services/gitService";
 import { generateChangelogEntry } from "./services/pollinationsService";
 
 function App() {
+  const { apiKey, error: authError, isHydrated, login, logout } = useAuth();
   const [loading, setLoading] = useState(false);
   const [entries, setEntries] = useState([]);
   const [repoName, setRepoName] = useState("");
@@ -13,6 +15,7 @@ function App() {
   const [progress, setProgress] = useState({ current: 0, total: 0 });
 
   const handleGenerate = async (repo) => {
+    if (!apiKey) return;
     setLoading(true);
     setError("");
     setEntries([]);
@@ -28,7 +31,7 @@ function App() {
       for (let i = 0; i < commits.length; i++) {
         const commit = commits[i];
         const category = categorizeCommit(commit.message);
-        const changelog = await generateChangelogEntry(commit.message);
+        const changelog = await generateChangelogEntry(commit.message, apiKey);
 
         changelogEntries.push({
           ...commit,
@@ -50,7 +53,18 @@ function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       <div className="container mx-auto px-4 py-12">
-        <RepoInput onGenerate={handleGenerate} loading={loading} />
+        <div className="mx-auto mb-4 max-w-2xl text-right">
+          <button
+            type="button"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+            disabled={!isHydrated || loading}
+            onClick={() => apiKey ? logout() : login()}
+          >
+            {apiKey ? "Disconnect Pollinations" : "Connect Pollinations"}
+          </button>
+          {authError && <p role="alert" className="mt-2 text-red-800">{authError.message}</p>}
+        </div>
+        {apiKey && <RepoInput onGenerate={handleGenerate} loading={loading} />}
 
         {loading && (
           <div className="w-full max-w-2xl mx-auto mt-8">

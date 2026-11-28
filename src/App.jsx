@@ -64,7 +64,7 @@ function App() {
           </button>
           {authError && <p role="alert" className="mt-2 text-red-800">{authError.message}</p>}
         </div>
-        {apiKey && <RepoInput onGenerate={handleGenerate} loading={loading} />}
+        <RepoInput onGenerate={handleGenerate} loading={loading} connected={Boolean(apiKey)} />
 
         {loading && (
           <div className="w-full max-w-2xl mx-auto mt-8">
